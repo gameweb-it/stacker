@@ -1,140 +1,50 @@
-*, *::before, *::after { box-sizing: border-box; }
-
-html, body {
-  margin: 0;
-  width: 100%;
-  height: 100%;
-  height: 100dvh;
-  overflow: hidden;
-  background: #172031;
-  color: #fff;
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  -webkit-tap-highlight-color: transparent;
-  -webkit-user-select: none;
-  user-select: none;
-  -webkit-touch-callout: none;
-  overscroll-behavior: none;
+/* Stacker — PewPlay original styles */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--pp-bg, #0a0a0f);
+  color: var(--pp-text, #f2f2f7);
+  min-height: 100dvh;
 }
+.hidden { display: none !important; }
+#app { position: relative; max-width: 720px; margin: 0 auto; padding: 10px 12px 16px; min-height: 100dvh; }
 
-#stage {
-  position: fixed;
-  inset: 0;
-  overflow: hidden;
-  touch-action: none;
-}
+#head { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 6px 2px 10px; }
+.stat { display: flex; flex-direction: column; gap: 1px; min-width: 54px; }
+.stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--pp-text-2, #a7a7b8); }
+.stat-value { font-size: 18px; font-weight: 700; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.topbar { margin-left: auto; display: flex; gap: 6px; }
 
-#board {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  cursor: pointer;
+#stage { position: relative; display: flex; justify-content: center; border-radius: 20px; overflow: hidden; border: 1px solid var(--pp-border, #2c2c3a); background: #10142e; }
+:root[data-theme="light"] #stage { background: #1a2050; }
+#game { display: block; width: min(100%, calc((100dvh - 250px) * 0.8)); height: auto; touch-action: manipulation; cursor: pointer; }
+.pp-mode-art { width: 100%; height: 140px; }
+#banner {
+  position: absolute; left: 50%; top: 14px; transform: translateX(-50%);
+  padding: 6px 16px; border-radius: 999px; font-weight: 800; font-size: 17px;
+  background: rgba(10, 6, 28, .72); color: #ffe45e; pointer-events: none; white-space: nowrap;
 }
+#btn-drop { display: block; width: min(100%, 420px); margin: 12px auto 0; font-size: 18px; padding: 14px 20px; }
 
-button { font-family: inherit; touch-action: manipulation; }
+#log { min-height: 1.4em; margin: 10px 2px 4px; font-size: 15px; }
+#hint { margin: 4px 2px 0; font-size: 13.5px; line-height: 1.5; color: var(--pp-text-2, #a7a7b8); }
 
-.icon-btn {
-  position: absolute;
-  top: calc(8px + env(safe-area-inset-top));
-  right: calc(8px + env(safe-area-inset-right));
-  width: 44px;
-  height: 44px;
-  padding: 9px;
-  border: 2px solid #2f5d83;
-  border-radius: 10px;
-  background: rgba(23, 32, 49, .7);
-  color: #fabc7f;
-  cursor: pointer;
-  z-index: 5;
-}
-.icon-btn svg { width: 100%; height: 100%; display: block; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-.icon-btn .spk { fill: currentColor; }
-.icon-btn .cross { display: none; }
-.icon-btn.muted .wave { display: none; }
-.icon-btn.muted .cross { display: inline; }
-.icon-btn:focus-visible, .btn:focus-visible { outline: 3px solid #fabc7f; outline-offset: 3px; }
+#ov-stats { display: grid; grid-template-columns: 1fr auto; gap: 4px 18px; margin: 12px 0 4px; font-size: 15px; }
+#ov-stats dt { color: var(--pp-text-2, #a7a7b8); }
+#ov-stats dd { margin: 0; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 
-.overlay {
-  position: absolute;
-  inset: 0;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 16px;
-  background: rgba(10, 14, 24, .62);
-  animation: fade .25s ease;
+@media (max-height: 760px) { #hint { display: none; } }
+@media (max-height: 560px) {
+  #hint, #log { display: none; }
+  #game { width: min(100%, calc((100dvh - 150px) * 0.8)); }
+  #head { padding-bottom: 6px; }
+  .stat-value { font-size: 16px; }
+  #btn-drop { padding: 9px 16px; font-size: 16px; margin-top: 8px; }
+  .pp-start-lead, .pp-mode-text { display: none; }
+  .pp-mode-art { display: none; }
 }
-.overlay[hidden] { display: none; }
-@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
-
-.panel {
-  width: min(420px, 100%);
-  max-height: 100%;
-  overflow: auto;
-  padding: clamp(16px, 4vmin, 28px);
-  text-align: center;
-  background: #172031;
-  border: 4px solid #2f5d83;
-  border-radius: 6px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
-  line-height: 1.45;
-  font-size: 16px;
-}
-.panel h1, .panel h2 {
-  margin: 0 0 10px;
-  font-size: clamp(30px, 6vmin, 44px);
-  line-height: 1.05;
-  letter-spacing: .06em;
-  text-transform: uppercase;
-}
-.panel p { margin: 0 0 12px; color: #d8e3f0; }
-.panel strong { color: #fabc7f; }
-.panel .keys { font-size: 14px; color: #9fb4cc; }
-kbd {
-  display: inline-block;
-  padding: 1px 6px;
-  border: 1px solid #2f5d83;
-  border-bottom-width: 3px;
-  border-radius: 4px;
-  font: inherit;
-  font-size: 13px;
-  color: #fff;
-}
-.btn {
-  min-width: 150px;
-  min-height: 50px;
-  margin: 6px 0 8px;
-  padding: 10px 24px;
-  border: 0;
-  border-radius: 8px;
-  background: #fa7f7f;
-  box-shadow: 0 5px 0 #b45252;
-  color: #172031;
-  font-size: 20px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-.btn:hover { background: #ff9393; }
-.btn:active { transform: translateY(4px); box-shadow: 0 1px 0 #b45252; }
-.best { font-size: 14px; color: #9fb4cc !important; margin: 4px 0 0 !important; min-height: 1em; }
-
-.prize { margin: 4px auto 10px; width: 92px; height: 92px; }
-.prize svg { width: 100%; height: 100%; display: block; }
-
-@media (max-height: 430px) {
-  .panel { padding: 12px 18px; font-size: 14px; }
-  .panel p { margin-bottom: 8px; }
-  .panel h1, .panel h2 { font-size: 28px; margin-bottom: 6px; }
-  .prize { width: 64px; height: 64px; margin-bottom: 4px; }
-  .btn { min-height: 44px; margin: 2px 0 4px; }
-}
-
-/* big screens: scale the panels up */
-@media (min-width: 1500px) and (min-height: 900px) {
-  .panel { zoom: 1.4; }
-  .icon-btn { zoom: 1.25; }
+@media (max-width: 420px) {
+  #head { gap: 12px; }
+  .stat { min-width: 44px; }
 }
