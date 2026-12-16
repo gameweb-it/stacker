@@ -3,53 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10142e">
+  <meta name="theme-color" content="#f6e3bd">
   <title>Stacker</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="ui/pewplay-estetica.css">
 </head>
 <body>
   <main id="app">
-    <section id="play" class="hidden" aria-label="Stacker game">
-      <header id="head">
-        <div class="stat"><span class="stat-label">Row</span><span id="stat-row" class="stat-value">1/12</span></div>
-        <div class="stat"><span class="stat-label">Score</span><span id="stat-score" class="stat-value">0</span></div>
-        <div class="stat"><span class="stat-label">Width</span><span id="stat-width" class="stat-value">■■■</span></div>
-        <div class="stat"><span class="stat-label">Perfect</span><span id="stat-perfect" class="stat-value">0</span></div>
-        <div class="topbar">
-          <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
-          </button>
-          <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
-          </button>
-        </div>
-      </header>
-      <div id="stage">
-        <canvas id="game" width="640" height="800" role="img" aria-label="A tower of glowing blocks. A row of blocks slides left and right above the tower; stop it so it lands exactly on the row below. Blocks that hang over the edge fall away. Reach row 8 for the minor prize and row 12 for the major prize."></canvas>
-        <div id="banner" class="hidden" aria-hidden="true"></div>
+    <canvas id="game" width="640" height="700" role="img" aria-label="A construction crane lowers a sliding row of colourful blocks over a tower. Stop the row so it lands exactly on the row below; blocks that hang over the edge fall away. Reach row 8 for the minor prize and row 12 for the major prize."></canvas>
+
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="mode-name">Classic</div>
+      <div class="mode-sub">Width <span id="stat-width">■■■</span> · Perfect streak <span id="stat-perfect">0</span></div>
+    </div>
+
+    <div id="scoreboard" class="hidden">
+      <div class="sb-side left">
+        <div class="sb-name">Row</div>
+        <div class="sb-score" id="stat-row">1/12</div>
+        <div class="sb-sub">of twelve</div>
       </div>
-      <button id="btn-drop" class="pp-btn primary" type="button">Drop! (Space)</button>
-      <p id="log" aria-live="polite">Stop the sliding row right on top of the tower.</p>
-      <p id="hint"><strong>Space</strong>, tap or click drops the sliding row. Blocks hanging over the edge fall away, and the machine narrows your row by itself: 3 wide up to row 4, 2 wide to row 8, a single block from row 9. Land <strong>exactly</strong> aligned for a Perfect — three Perfects in a row regrow a block. Row 8 is the <strong>★ minor prize</strong>: bank it, or push on for the <strong>★ major prize</strong> at the top and risk it all. <strong>Esc</strong> pauses, <strong>M</strong> sound.</p>
-    </section>
+      <div class="sb-mid">
+        <span class="sb-rule">★ MINOR ROW 8 · ★ MAJOR ROW 12</span>
+        <span id="log" aria-live="polite">Stop the sliding row right on top of the tower.</span>
+      </div>
+      <div class="sb-side right">
+        <div class="sb-name">Score</div>
+        <div class="sb-score" id="stat-score">0</div>
+        <div class="sb-sub">points</div>
+      </div>
+    </div>
+
+    <div id="banner" class="hidden" aria-hidden="true"></div>
+    <button id="btn-drop" type="button">DROP</button>
+
+    <div class="topbar">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
 
     <section id="start" class="pp-start" aria-labelledby="start-title">
       <div class="pp-start-inner">
         <header class="pp-start-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#10142e"/><rect x="10" y="38" width="32" height="7" rx="2" fill="#2ee6c8"/><rect x="14" y="29" width="24" height="7" rx="2" fill="#9b6bff"/><rect x="18" y="20" width="16" height="7" rx="2" fill="#ff6b5e"/><rect x="22" y="11" width="8" height="7" rx="2" fill="#ffe45e"/><path d="M26 3l1.2 2.6L30 6l-2 1.9.5 2.8L26 9.4l-2.5 1.3L24 7.9 22 6l2.8-.4z" fill="#ffe45e"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="10" fill="#fdf3da"/><path d="M12 46V10M12 10h30M12 10l14 8M42 10v7" stroke="#e07b24" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="34" y="17" width="16" height="7" rx="2" fill="#d93a22"/><rect x="18" y="39" width="20" height="7" rx="2" fill="#2a9d8f"/><rect x="21" y="31" width="14" height="7" rx="2" fill="#f2b134"/><rect x="24" y="23" width="8" height="7" rx="2" fill="#e76f51"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Stacker</h1>
-            <p class="pp-start-lead">The arcade tower machine, in your browser. A row of glowing blocks slides back and forth — stop it dead on top of the tower, climb twelve rows, and take the major prize.</p>
+            <p class="pp-start-lead">The crane slides a row of blocks over your tower — tap anywhere, click or press Space to drop it dead on top. Climb twelve rows and take the major prize. The red button top-right is fullscreen.</p>
           </div>
         </header>
         <div class="pp-modes">
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#10142e"/><rect x="165" y="124" width="150" height="15" rx="4" fill="#2ee6c8"/><rect x="165" y="106" width="150" height="15" rx="4" fill="#2ee6c8" opacity=".7"/><rect x="190" y="88" width="100" height="15" rx="4" fill="#9b6bff"/><rect x="190" y="70" width="100" height="15" rx="4" fill="#9b6bff" opacity=".7"/><rect x="215" y="52" width="50" height="15" rx="4" fill="#ff6b5e"/><rect x="222" y="34" width="36" height="15" rx="4" fill="#ffe45e"/><path d="M240 6l3 6.6 7.2.7-5.4 4.9 1.6 7.1-6.4-3.7-6.4 3.7 1.6-7.1-5.4-4.9 7.2-.7z" fill="#ffe45e"/><rect x="52" y="52" width="50" height="15" rx="4" fill="#ff6b5e" opacity=".5"/><path d="M77 76v12M70 82l7 8 7-8" stroke="#f4f7ff" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="386" y="104" width="36" height="15" rx="4" fill="#9b6bff" opacity=".55" transform="rotate(24 404 111)"/><rect x="120" y="139" width="240" height="6" rx="3" fill="#2a3170"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid slice" viewBox="0 0 480 150" aria-hidden="true"><rect width="480" height="150" fill="#fbeecb"/><circle cx="428" cy="30" r="17" fill="#f7b731"/><ellipse cx="90" cy="34" rx="42" ry="12" fill="#fff7e2"/><ellipse cx="330" cy="22" rx="34" ry="10" fill="#fff7e2"/><rect x="0" y="128" width="480" height="22" fill="#d9a05b"/><path d="M86 128V18M86 18h268M86 18l70 26M86 44l-34 84M86 44l34 84M70 128h32" stroke="#e07b24" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M300 18v34" stroke="#8a5a28" stroke-width="3"/><rect x="272" y="52" width="56" height="15" rx="4" fill="#d93a22"/><rect x="196" y="112" width="88" height="15" rx="4" fill="#2a9d8f"/><rect x="196" y="96" width="88" height="15" rx="4" fill="#2a9d8f" opacity=".72"/><rect x="218" y="80" width="44" height="15" rx="4" fill="#f2b134"/><path d="M240 58l2.6 5.8 6.3.6-4.7 4.3 1.4 6.2-5.6-3.2-5.6 3.2 1.4-6.2-4.7-4.3 6.3-.6z" fill="#e07b24"/><path d="M396 128l10-24 10 24z" fill="#e76f51"/><rect x="400" y="112" width="12" height="5" fill="#fff7e2"/></svg>
             <h2 class="pp-mode-title">Climb to the major prize</h2>
-            <p class="pp-mode-text"><strong>Gentle</strong>: slower rows and one save if you miss completely. <strong>Classic</strong>: the pure machine. <strong>Turbo ×1.5</strong>: faster rows, score and a half.</p>
+            <p class="pp-mode-text">Blocks hanging over the edge fall away, and the crane narrows your row by itself: 3 wide to row 4, 2 to row 8, one block from row 9. Three Perfects in a row regrow a block. Bank the ★ minor prize on row 8, or push on for the ★ major.<br><strong>Gentle</strong>: slower rows and one save. <strong>Classic</strong>: the pure machine. <strong>Turbo ×1.5</strong>: faster rows, score and a half.</p>
             <div class="pp-seg" role="group" aria-label="Mode">
               <button type="button" data-mode="gentle">Gentle</button>
               <button type="button" data-mode="classic">Classic</button>
@@ -65,7 +79,7 @@
     <div id="overlay" class="pp-overlay hidden">
       <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
         <div class="pp-head">
-          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="14" fill="#10142e"/><rect x="10" y="38" width="32" height="7" rx="2" fill="#2ee6c8"/><rect x="15" y="29" width="22" height="7" rx="2" fill="#9b6bff"/><rect x="20" y="20" width="12" height="7" rx="2" fill="#ff6b5e"/><rect x="23" y="11" width="6" height="7" rx="2" fill="#ffe45e"/></svg>
+          <svg class="pp-icon" viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" rx="10" fill="#fdf3da"/><path d="M12 46V10M12 10h30M12 10l14 8M42 10v7" stroke="#e07b24" stroke-width="3" fill="none" stroke-linecap="round"/><rect x="34" y="17" width="16" height="7" rx="2" fill="#d93a22"/><rect x="18" y="39" width="20" height="7" rx="2" fill="#2a9d8f"/><rect x="21" y="31" width="14" height="7" rx="2" fill="#f2b134"/><rect x="24" y="23" width="8" height="7" rx="2" fill="#e76f51"/></svg>
           <div id="ov-title" class="pp-eyebrow"></div>
           <h2 id="ov-name" class="pp-title"></h2>
         </div>
@@ -80,6 +94,5 @@
     </div>
   </main>
   <script src="game.js"></script>
-  <script src="ui/pewplay-estetica.js"></script>
 </body>
 </html>

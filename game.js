@@ -1,14 +1,36 @@
-/* Stacker — PewPlay original. Stop the sliding row dead on top of the
-   tower: overhanging blocks fall away, three Perfects regrow a block,
-   bank the minor prize on row 8 or push on for the major prize. */
+/* Stacker — PewPlay original, deep redesign: a daytime building
+   site, cream sky and an orange crane whose cable carries the
+   sliding row. Zero-bar HUD: mode panel top-left, big Row/Score
+   scoreboard top-centre, red fullscreen + pause/sound top-right
+   (also in the menu). Tap anywhere, click or Space drops; a ghost
+   DROP button shows only on touch screens. Single player, no ping.
+   Rules unchanged: overhanging blocks fall away, three Perfects
+   regrow a block, bank the minor prize on row 8 or push on. */
 (function () {
   'use strict';
-  var W = 640, H = 800, COLS = 7, ROWS = 12, MINOR = 8;
-  var CELL_W = 64, CELL_H = 52, X0 = (W - COLS * CELL_W) / 2, TOP_Y = 88;
+  var W = 640, H = 700, COLS = 7, ROWS = 12, MINOR = 8;
+  var CELL_W = 72, CELL_H = 52, X0 = (W - COLS * CELL_W) / 2, TOP_Y = 36;
   var canvas = document.getElementById('game');
   var ctx = canvas.getContext('2d');
   var $ = function (id) { return document.getElementById(id); };
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* full-viewport canvas; the 640x700 tower world is scaled to fit
+     under the HUD and centred, the site scene fills the rest */
+  var view = { w: 0, h: 0, scale: 1, ox: 0, oy: 0 };
+  function resize() {
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    view.w = window.innerWidth; view.h = window.innerHeight;
+    canvas.width = Math.round(view.w * dpr);
+    canvas.height = Math.round(view.h * dpr);
+    view.dpr = dpr;
+    var reserve = view.w <= 640 ? 235 : (view.h <= 520 ? 120 : 150);
+    view.scale = Math.min(view.w / 662, (view.h - reserve) / H);
+    view.ox = (view.w - W * view.scale) / 2;
+    view.oy = reserve - 34 + Math.max(0, (view.h - reserve - H * view.scale) / 2);
+  }
+  window.addEventListener('resize', function () { resize(); if (state !== 'start') draw(); });
+  resize();
 
   var MODES = {
     gentle:  { label: 'Gentle',  base: 2.0, inc: 0.32, saves: 1, mult: 1 },
@@ -18,10 +40,10 @@
   /* one band per three rows: colour + pattern + symbol, so the tower
      reads without relying on colour alone */
   var BANDS = [
-    { color: '#2ee6c8', dark: '#12967f', symbol: '●' },
-    { color: '#9b6bff', dark: '#6a3fd4', symbol: '▬' },
-    { color: '#ff6b5e', dark: '#c73e33', symbol: '◆' },
-    { color: '#ffb454', dark: '#c47a1e', symbol: '★' }
+    { color: '#2a9d8f', dark: '#1c7268', symbol: '●' },
+    { color: '#f2b134', dark: '#c47a1e', symbol: '▬' },
+    { color: '#e76f51', dark: '#b34a2e', symbol: '◆' },
+    { color: '#d93a22', dark: '#a02a16', symbol: '★' }
   ];
   function bandOf(row) { return BANDS[Math.min(3, Math.floor((row - 1) / 3))]; }
   function capOf(row) { return row <= 4 ? 3 : (row <= 8 ? 2 : 1); }
@@ -91,6 +113,7 @@
     }
   }
   function syncHud() {
+    $('mode-name').textContent = MODES[mode].label + (mode === 'turbo' ? ' ×1.5' : '');
     $('stat-row').textContent = Math.min(row, ROWS) + '/' + ROWS;
     $('stat-score').textContent = score;
     var pips = '';
@@ -142,7 +165,10 @@
     reset();
     state = 'play';
     $('start').classList.add('hidden');
-    $('play').classList.remove('hidden');
+    $('hud-mode').classList.remove('hidden');
+    $('scoreboard').classList.remove('hidden');
+    $('btn-drop').classList.remove('hidden');
+    $('btn-pause').classList.remove('hidden');
     $('overlay').classList.add('hidden');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     log('Row 1: stop the three blocks over the middle of the platform.');
@@ -151,7 +177,11 @@
   function toStart() {
     state = 'start';
     $('overlay').classList.add('hidden');
-    $('play').classList.add('hidden');
+    $('hud-mode').classList.add('hidden');
+    $('scoreboard').classList.add('hidden');
+    $('btn-drop').classList.add('hidden');
+    $('btn-pause').classList.add('hidden');
+    $('banner').classList.add('hidden');
     $('start').classList.remove('hidden');
     syncRecord();
   }
@@ -363,40 +393,124 @@
     ctx.fillStyle = band.dark; ctx.fill();
     rr(px + 8, py + 7, CELL_W - 16, 9, 4);
     ctx.fillStyle = 'rgba(255,255,255,.38)'; ctx.fill();
-    ctx.fillStyle = 'rgba(16,20,46,.55)';
+    ctx.fillStyle = 'rgba(67,48,28,.55)';
     ctx.font = '700 19px system-ui, sans-serif';
     ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillText(band.symbol, px + CELL_W / 2, py + CELL_H / 2 + 3);
     if (outline) {
       rr(px + 1.5, py + 1.5, CELL_W - 3, CELL_H - 3, 10);
-      ctx.strokeStyle = '#f4f7ff'; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.strokeStyle = '#fff7e2'; ctx.lineWidth = 3; ctx.stroke();
     }
     ctx.restore();
   }
+  function drawSite(dark) {
+    /* screen-space scene: cream sky, sun, clouds, sandy skyline,
+       dirt ground with cones and barriers, and the orange crane
+       whose trolley cable carries the sliding row */
+    var w = view.w, h = view.h;
+    var g = ctx.createLinearGradient(0, 0, 0, h);
+    if (dark) { g.addColorStop(0, '#4a2f1c'); g.addColorStop(.62, '#7a4a22'); g.addColorStop(1, '#5d3a1a'); }
+    else { g.addColorStop(0, '#fdf3da'); g.addColorStop(.55, '#fbe3b2'); g.addColorStop(1, '#f3c87e'); }
+    ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
+    /* sun + clouds */
+    ctx.fillStyle = dark ? '#f2b134' : '#f7b731';
+    ctx.beginPath(); ctx.arc(w - 92, 118, 30, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = dark ? 'rgba(253,243,218,.35)' : 'rgba(255,250,235,.92)';
+    [[150, 84, 52], [330, 56, 38], [w - 300, 96, 44], [w * .62, 150, 34]].forEach(function (c) {
+      ctx.beginPath();
+      ctx.ellipse(c[0], c[1], c[2], c[2] * .3, 0, 0, Math.PI * 2);
+      ctx.ellipse(c[0] + c[2] * .5, c[1] + 5, c[2] * .62, c[2] * .24, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    var groundY = view.oy + (TOP_Y + ROWS * CELL_H + 26) * view.scale;
+    /* distant buildings, sandy silhouettes */
+    ctx.fillStyle = dark ? 'rgba(40,24,12,.55)' : 'rgba(217,160,91,.5)';
+    var bw = [70, 46, 92, 56, 78, 44, 66, 98, 52, 74, 60, 84];
+    var bx = -16;
+    for (var i = 0; bx < w + 40; i++) {
+      var wid = bw[i % bw.length], hei = 70 + ((i * 53) % 130);
+      ctx.fillRect(bx, groundY - hei, wid, hei);
+      ctx.fillStyle = dark ? 'rgba(255,214,110,.5)' : 'rgba(255,248,231,.55)';
+      for (var wy = groundY - hei + 12; wy < groundY - 14; wy += 22)
+        for (var wx = bx + 9; wx < bx + wid - 10; wx += 18)
+          if ((wx * 7 + wy * 3) % 5) ctx.fillRect(wx, wy, 8, 10);
+      ctx.fillStyle = dark ? 'rgba(40,24,12,.55)' : 'rgba(217,160,91,.5)';
+      bx += wid + 14;
+    }
+    /* dirt ground */
+    ctx.fillStyle = dark ? '#4a2c12' : '#d9a05b';
+    ctx.fillRect(0, groundY, w, h - groundY);
+    ctx.fillStyle = dark ? '#3a2210' : '#c98d45';
+    ctx.fillRect(0, groundY, w, 7);
+    ctx.fillStyle = dark ? 'rgba(0,0,0,.25)' : 'rgba(120,78,30,.28)';
+    for (var d = 0; d < 26; d++) {
+      var dx = (d * 173) % Math.max(1, w), dy = groundY + 16 + ((d * 61) % Math.max(8, h - groundY - 22));
+      ctx.beginPath(); ctx.ellipse(dx, dy, 14 + (d % 4) * 6, 3.5, 0, 0, Math.PI * 2); ctx.fill();
+    }
+    /* crane: mast left of the tower, jib over it, cable to the row */
+    var towerL = view.ox + X0 * view.scale, towerR = view.ox + (X0 + COLS * CELL_W) * view.scale;
+    var mastX = Math.max(26, towerL - 64);
+    var jibY = Math.max(96, view.oy + (TOP_Y - 30) * view.scale);
+    ctx.strokeStyle = '#e07b24'; ctx.lineCap = 'round';
+    ctx.lineWidth = 7;
+    ctx.beginPath(); ctx.moveTo(mastX, groundY); ctx.lineTo(mastX, jibY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mastX - 26, jibY); ctx.lineTo(towerR + 44, jibY); ctx.stroke();
+    ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(mastX, jibY - 26); ctx.lineTo(towerR + 40, jibY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mastX, jibY - 26); ctx.lineTo(mastX - 26, jibY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(mastX, jibY); ctx.lineTo(mastX, jibY - 26); ctx.stroke();
+    /* mast lattice + base */
+    ctx.lineWidth = 2.5; ctx.strokeStyle = 'rgba(194,94,16,.75)';
+    for (var ly = jibY + 26; ly < groundY - 8; ly += 34) {
+      ctx.beginPath();
+      ctx.moveTo(mastX - 7, ly); ctx.lineTo(mastX + 7, ly - 24);
+      ctx.moveTo(mastX + 7, ly); ctx.lineTo(mastX - 7, ly - 24);
+      ctx.stroke();
+    }
+    ctx.fillStyle = '#8a6f4d';
+    ctx.fillRect(mastX - 22, groundY - 8, 44, 10);
+    /* counterweight */
+    ctx.fillStyle = '#6e5233';
+    ctx.fillRect(mastX - 34, jibY + 2, 20, 26);
+    /* trolley + cable down to the sliding row */
+    if (state === 'play' || state === 'pause' || state === 'choice') {
+      var cxS = view.ox + (X0 + (visPos + width / 2) * CELL_W) * view.scale;
+      var cyS = view.oy + rowY(row) * view.scale;
+      ctx.strokeStyle = 'rgba(67,48,28,.8)'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(cxS, jibY + 4); ctx.lineTo(cxS, cyS + 2); ctx.stroke();
+      ctx.fillStyle = '#43301c';
+      ctx.fillRect(cxS - 11, jibY - 4, 22, 10);
+      ctx.beginPath(); ctx.arc(cxS, cyS + 5, 4.5, 0, Math.PI * 2); ctx.fill();
+    }
+    /* cones + barrier at the foot of the site */
+    function cone(x, y, s2) {
+      ctx.fillStyle = '#e76f51';
+      ctx.beginPath(); ctx.moveTo(x, y - 30 * s2); ctx.lineTo(x - 13 * s2, y); ctx.lineTo(x + 13 * s2, y); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fff7e2'; ctx.fillRect(x - 8 * s2, y - 17 * s2, 16 * s2, 6 * s2);
+      ctx.fillStyle = '#b34a2e'; ctx.fillRect(x - 16 * s2, y - 3 * s2, 32 * s2, 4 * s2);
+    }
+    cone(Math.max(30, towerL - 118), groundY + 30, 1);
+    cone(Math.min(w - 30, towerR + 104), groundY + 34, 1.15);
+    cone(Math.min(w - 76, towerR + 158), groundY + 22, .8);
+  }
   function draw() {
-    var light = document.documentElement.getAttribute('data-theme') === 'light';
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    if (light) { g.addColorStop(0, '#232a63'); g.addColorStop(1, '#141a45'); }
-    else { g.addColorStop(0, '#161c42'); g.addColorStop(1, '#0b0f2a'); }
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
+    drawSite(dark);
+    ctx.translate(view.ox, view.oy);
+    ctx.scale(view.scale, view.scale);
     ctx.save();
     if (shake > 0) ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
-    /* stars */
-    ctx.fillStyle = 'rgba(244,247,255,.5)';
-    for (var s = 0; s < 42; s++) {
-      var sx = (s * 173) % W, sy = (s * 97) % 300;
-      ctx.fillRect(sx, sy, 2, 2);
-    }
-    /* grid + row numbers */
-    ctx.strokeStyle = 'rgba(124,92,255,.16)'; ctx.lineWidth = 1;
+    /* scaffold grid + row numbers */
+    ctx.strokeStyle = dark ? 'rgba(253,243,218,.18)' : 'rgba(140,96,44,.22)'; ctx.lineWidth = 1.4;
     for (var c = 0; c <= COLS; c++) {
       ctx.beginPath(); ctx.moveTo(X0 + c * CELL_W, TOP_Y); ctx.lineTo(X0 + c * CELL_W, TOP_Y + ROWS * CELL_H); ctx.stroke();
     }
-    ctx.font = '600 13px system-ui, sans-serif'; ctx.textBaseline = 'middle';
+    ctx.font = '700 14px system-ui, sans-serif'; ctx.textBaseline = 'middle';
     for (var r = 1; r <= ROWS; r++) {
       var y = rowY(r);
       ctx.beginPath(); ctx.moveTo(X0, y + CELL_H); ctx.lineTo(X0 + COLS * CELL_W, y + CELL_H); ctx.stroke();
-      ctx.fillStyle = r === MINOR || r === ROWS ? '#ffe45e' : 'rgba(199,206,255,.55)';
+      ctx.fillStyle = r === MINOR || r === ROWS ? '#c25e10' : (dark ? 'rgba(253,243,218,.6)' : 'rgba(110,82,51,.75)');
       ctx.textAlign = 'right';
       ctx.fillText(String(r), X0 - 10, y + CELL_H / 2);
     }
@@ -404,23 +518,23 @@
     [[MINOR, '★ MINOR'], [ROWS, '★ MAJOR']].forEach(function (pz) {
       var y = rowY(pz[0]);
       ctx.save();
-      ctx.strokeStyle = 'rgba(255,228,94,.75)'; ctx.lineWidth = 2;
-      ctx.setLineDash([7, 6]);
+      ctx.strokeStyle = 'rgba(217,58,34,.8)'; ctx.lineWidth = 2.4;
+      ctx.setLineDash([8, 6]);
       ctx.beginPath(); ctx.moveTo(X0 - 4, y); ctx.lineTo(X0 + COLS * CELL_W + 4, y); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = '#ffe45e';
-      ctx.font = '800 13px system-ui, sans-serif'; ctx.textAlign = 'left';
+      ctx.fillStyle = '#c22f1a';
+      ctx.font = '900 14px system-ui, sans-serif'; ctx.textAlign = 'left';
       ctx.fillText(pz[1], X0 + COLS * CELL_W + 10, y + CELL_H / 2);
       ctx.restore();
     });
-    /* platform */
+    /* concrete platform with hazard stripes */
     var py = TOP_Y + ROWS * CELL_H;
-    rr(X0 - 26, py + 2, COLS * CELL_W + 52, 22, 8);
-    ctx.fillStyle = '#2a3170'; ctx.fill();
+    rr(X0 - 26, py + 2, COLS * CELL_W + 52, 22, 6);
+    ctx.fillStyle = '#8a6f4d'; ctx.fill();
     ctx.save();
-    rr(X0 - 26, py + 2, COLS * CELL_W + 52, 22, 8); ctx.clip();
-    ctx.fillStyle = 'rgba(255,228,94,.85)';
-    for (var k = -2; k < 16; k++) {
+    rr(X0 - 26, py + 2, COLS * CELL_W + 52, 22, 6); ctx.clip();
+    ctx.fillStyle = '#f2b134';
+    for (var k = -2; k < 18; k++) {
       ctx.beginPath();
       ctx.moveTo(X0 - 26 + k * 36, py + 24);
       ctx.lineTo(X0 - 26 + k * 36 + 18, py + 2);
@@ -433,11 +547,11 @@
     tower.forEach(function (t, i) {
       for (var j = 0; j < t.w; j++) drawBlock(X0 + (t.x + j) * CELL_W, rowY(i + 1), bandOf(i + 1));
     });
-    /* sliding row + guides */
+    /* sliding row + drop guides */
     if (state === 'play' || state === 'pause' || state === 'choice') {
       var cy = rowY(row);
       ctx.save();
-      ctx.strokeStyle = 'rgba(244,247,255,.35)'; ctx.lineWidth = 1.5; ctx.setLineDash([4, 6]);
+      ctx.strokeStyle = dark ? 'rgba(253,243,218,.45)' : 'rgba(67,48,28,.4)'; ctx.lineWidth = 1.8; ctx.setLineDash([4, 6]);
       [visPos, visPos + width].forEach(function (gx) {
         ctx.beginPath();
         ctx.moveTo(X0 + gx * CELL_W, cy + CELL_H);
@@ -448,10 +562,9 @@
       for (var j2 = 0; j2 < width; j2++) {
         drawBlock(X0 + (visPos + j2) * CELL_W, cy, bandOf(row), 1, true);
       }
-      /* direction arrow */
-      ctx.fillStyle = 'rgba(244,247,255,.8)';
-      ctx.font = '700 16px system-ui, sans-serif'; ctx.textAlign = 'center';
-      ctx.fillText(dir > 0 ? '▶' : '◀', X0 + (visPos + width / 2) * CELL_W, cy - 14);
+      ctx.fillStyle = dark ? '#fdf3da' : '#43301c';
+      ctx.font = '800 17px system-ui, sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText(dir > 0 ? '▶' : '◀', X0 + (visPos + width / 2) * CELL_W, cy - 15);
     }
     /* falling blocks */
     falling.forEach(function (f) {
@@ -468,10 +581,10 @@
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
     });
     ctx.globalAlpha = 1;
-    ctx.font = '800 19px system-ui, sans-serif'; ctx.textAlign = 'center';
+    ctx.font = '900 20px system-ui, sans-serif'; ctx.textAlign = 'center';
     floaters.forEach(function (fl) {
       ctx.globalAlpha = Math.max(0, 1 - fl.t / 1.15);
-      ctx.fillStyle = '#ffe45e';
+      ctx.fillStyle = '#c25e10';
       ctx.fillText(fl.text, fl.x, fl.y);
     });
     ctx.globalAlpha = 1;
@@ -479,7 +592,7 @@
   }
 
   /* ---------- input ---------- */
-  canvas.addEventListener('pointerdown', function (e) { e.preventDefault(); drop(); });
+  canvas.addEventListener('pointerdown', function (e) { if (state === 'play') { e.preventDefault(); drop(); } });
   $('btn-drop').addEventListener('pointerdown', function (e) { e.preventDefault(); drop(); });
   $('btn-play').addEventListener('click', start);
   var modeBtns = document.querySelectorAll('[data-mode]');
@@ -490,11 +603,39 @@
       syncModeButtons(); syncRecord();
     });
   }
-  $('btn-pause').addEventListener('click', function () {
+  $('btn-pause').addEventListener('click', function (e) {
+    e.currentTarget.blur();
     if (state === 'play') pause(true); else if (state === 'pause') pause(false);
   });
-  $('btn-sound').addEventListener('click', function () {
+  $('btn-sound').addEventListener('click', function (e) {
+    e.currentTarget.blur();
     muted = !muted; lsSet('muted', muted ? '1' : '0'); syncSound();
+  });
+  /* fullscreen: red button inside the game, also in the menu.
+     Safari iPhone has no element fullscreen: button hidden.
+     If the request is refused (iframe) it hides itself. */
+  var btnFs = $('btn-fullscreen');
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', function () { syncFs(); resize(); });
+  document.addEventListener('webkitfullscreenchange', function () { syncFs(); resize(); });
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
   });
   $('ov-main').addEventListener('click', function () {
     if (state === 'pause') pause(false);
@@ -520,6 +661,7 @@
     if (e.key === ' ' || e.key === 'Enter') {
       if (state === 'play') { e.preventDefault(); if (!e.repeat) drop(); }
     } else if (e.key === 'Escape' || e.key === 'p' || e.key === 'P') {
+      if (e.key === 'Escape' && fsElement()) return; /* Esc leaves fullscreen, no pause */
       if (state === 'play') pause(true);
       else if (state === 'pause') pause(false);
     } else if (e.key === 'm' || e.key === 'M') {
@@ -545,6 +687,7 @@
   }
 
   reset();
+  $('btn-drop').classList.add('hidden');
   syncModeButtons(); syncSound(); syncRecord(); syncHud();
   requestAnimationFrame(frame);
 

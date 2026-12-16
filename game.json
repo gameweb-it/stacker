@@ -1,1 +1,67 @@
-{"$schema":"https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json","about":"Stacker is the arcade tower machine in your browser. A row of glowing blocks slides back and forth above your tower, and one tap stops it: whatever lands on the row below stays, and whatever hangs over the edge tumbles away. Twelve rows stand between you and the major prize.\n\nThe machine is not on your side. Your row starts three blocks wide, narrows to two from row 5 and to a single block from row 9, and every row slides faster than the one below. Land exactly aligned and you score a Perfect — three Perfects in a row and a lost block regrows. Row 8 holds the minor prize: bank it for a sure reward, or push on to the top for the major prize and risk losing the prize money entirely.\n\nGentle mode slows the rows and forgives one complete miss, Classic is the pure machine, and Turbo speeds everything up for one and a half times the score. Your best score, best height and prize count are saved for next time.","author":"PewPlay","category":"Arcade","controls":[{"action":"Drop the sliding row","input":"Tap / Click / Space"},{"action":"Pause or resume","input":"P / Esc"},{"action":"Sound on/off","input":"M or speaker button"}],"cover":"cover.png","description":"Stop the sliding blocks dead on top of the tower, climb twelve rows and take the major prize. The arcade timing classic, free in your browser.","faq":[{"answer":"Yes. Stacker is completely free and runs in your browser, with no download or sign-up.","question":"Is Stacker free to play?"},{"answer":"Yes. Tap anywhere on the tower or use the big Drop button; the board adapts to portrait and landscape.","question":"Can I play Stacker on my phone or tablet?"},{"answer":"Stack all twelve rows. Reach row 8 for the minor prize, choose to push on instead of banking it, then land the single block on row 12.","question":"How do I win the major prize?"},{"answer":"Gentle slows the rows and forgives one complete miss, Classic is the standard machine, and Turbo makes every row faster while multiplying your score by 1.5.","question":"What is the difference between the modes?"}],"howToPlay":"Press Start stacking, then tap, click or press Space to stop the sliding row. Only blocks that land on the row below stay; overhanging blocks fall and your row gets narrower. The row also narrows by itself — 3 wide to row 4, 2 wide to row 8, 1 block from row 9 — and slides faster every row. Land exactly aligned for a Perfect; three Perfects in a row regrow a block. Reach row 8 for the minor prize and choose: bank it, or push on to row 12 for the major prize. If no block lands on the tower, the game is over.","orientation":"any","playMode":"SinglePlayer","screenshots":["screenshots/1.png","screenshots/2.png","screenshots/3.png"],"tags":["stacker","timing","blocks","arcade","tower"],"tips":["Let the row cross once before dropping: learning its rhythm beats guessing.","The row moves in steps, so drop the instant it steps onto your column.","Chase Perfects early while the rows are slow: three in a row regrow a block.","Bank the minor prize when your row is already down to one block; push on when it is still two wide.","From row 9 the single block crosses fast — watch the column under it, not the block itself."],"title":"Stacker"}
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "about": "Stacker is the arcade tower machine rebuilt as a sunny building site. An orange crane slides a row of colourful blocks back and forth over your tower, and one tap drops it: whatever lands on the row below stays, and whatever hangs over the edge tumbles away. Twelve rows stand between you and the major prize.\n\nThe machine is not on your side. Your row starts three blocks wide, narrows to two from row 5 and to a single block from row 9, and every row slides faster than the one below. Land exactly aligned and you score a Perfect — three Perfects in a row and a lost block regrows. Row 8 holds the minor prize: bank it for a sure reward, or push on to the top for the major prize and risk losing the prize money entirely. The big scoreboard at the top shows your row, your score and what just happened; the mode panel sits top-left.\n\nGentle mode slows the rows and forgives one complete miss, Classic is the pure machine, and Turbo speeds everything up for one and a half times the score. Your best score, best height and prize count are saved for next time.",
+  "author": "PewPlay",
+  "category": "Arcade",
+  "controls": [
+    {
+      "action": "Drop the sliding row",
+      "input": "Tap anywhere / Click / Space (DROP button on touch)"
+    },
+    {
+      "action": "Pause or resume",
+      "input": "P / Esc"
+    },
+    {
+      "action": "Sound on/off",
+      "input": "M or speaker button"
+    },
+    {
+      "action": "Fullscreen",
+      "input": "Red button top-right"
+    }
+  ],
+  "cover": "cover.png",
+  "description": "The crane slides a row of blocks over your tower: tap anywhere to drop it dead on top, climb twelve rows and take the major prize. Free in your browser.",
+  "faq": [
+    {
+      "answer": "Yes. Stacker is completely free and runs in your browser, with no download or sign-up.",
+      "question": "Is Stacker free to play?"
+    },
+    {
+      "answer": "Yes. Tap anywhere on the building site or use the translucent DROP button; the tower adapts to portrait and landscape.",
+      "question": "Can I play Stacker on my phone or tablet?"
+    },
+    {
+      "answer": "Stack all twelve rows. Reach row 8 for the minor prize, choose to push on instead of banking it, then land the single block on row 12.",
+      "question": "How do I win the major prize?"
+    },
+    {
+      "answer": "Gentle slows the rows and forgives one complete miss, Classic is the standard machine, and Turbo makes every row faster while multiplying your score by 1.5.",
+      "question": "What is the difference between the modes?"
+    }
+  ],
+  "howToPlay": "Press Start stacking, then tap anywhere, click or press Space to drop the sliding row from the crane (on touch screens there is also a translucent DROP button). Only blocks that land on the row below stay; overhanging blocks fall and your row gets narrower. The row also narrows by itself — 3 wide to row 4, 2 wide to row 8, 1 block from row 9 — and slides faster every row. Land exactly aligned for a Perfect; three Perfects in a row regrow a block. Reach row 8 for the minor prize and choose: bank it, or push on to row 12 for the major prize. If no block lands on the tower, the game is over. The red button top-right is fullscreen.",
+  "orientation": "any",
+  "playMode": "SinglePlayer",
+  "screenshots": [
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
+  ],
+  "tags": [
+    "stacker",
+    "timing",
+    "blocks",
+    "arcade",
+    "tower"
+  ],
+  "tips": [
+    "Let the row cross once before dropping: learning its rhythm beats guessing.",
+    "The row moves in steps, so drop the instant it steps onto your column.",
+    "Chase Perfects early while the rows are slow: three in a row regrow a block.",
+    "Bank the minor prize when your row is already down to one block; push on when it is still two wide.",
+    "From row 9 the single block crosses fast — watch the column under it, not the block itself."
+  ],
+  "title": "Stacker"
+}
