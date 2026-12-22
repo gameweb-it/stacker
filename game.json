@@ -22,8 +22,17 @@
     }
   ],
   "cover": "cover.png",
-  "description": "The crane slides a row of blocks over your tower: tap anywhere to drop it dead on top, climb twelve rows and take the major prize. Free in your browser.",
+  "seoTitle": "Stacker: Free Block Stacking Arcade Game Online",
+  "description": "Stacker is a free online arcade tower game: time each tap to drop sliding blocks, climb twelve rows and go for the major prize.",
   "faq": [
+    {
+      "question": "How do you play Stacker?",
+      "answer": "Watch the blocks slide across and drop them when they line up with your tower. Any overhang falls off and narrows your row, so careful timing is the key to climbing higher."
+    },
+    {
+      "question": "How do you win at the Stacker game?",
+      "answer": "Let a row cross once to learn its rhythm, then drop as it steps onto your column. Aim for Perfects early while rows are slow, and bank the minor prize if you prefer a sure reward."
+    },
     {
       "answer": "Yes. Stacker is completely free and runs in your browser, with no download or sign-up.",
       "question": "Is Stacker free to play?"
@@ -41,7 +50,7 @@
       "question": "What is the difference between the modes?"
     }
   ],
-  "howToPlay": "Press Start stacking, then tap anywhere, click or press Space to drop the sliding row from the crane (on touch screens there is also a translucent DROP button). Only blocks that land on the row below stay; overhanging blocks fall and your row gets narrower. The row also narrows by itself — 3 wide to row 4, 2 wide to row 8, 1 block from row 9 — and slides faster every row. Land exactly aligned for a Perfect; three Perfects in a row regrow a block. Reach row 8 for the minor prize and choose: bank it, or push on to row 12 for the major prize. If no block lands on the tower, the game is over. The red button top-right is fullscreen.",
+  "howToPlay": "In Stacker, your goal is to build a tower twelve rows high and win the major prize. Press Start stacking, then tap, click or press Space to drop the sliding row from the crane. Only blocks landing on the row below stay. The row is at most 3 wide to row 4, 2 wide to row 8 and 1 block from row 9, and it speeds up every row.\n\nAn exact alignment is a Perfect, and three in a row regrow a block. At row 8 you can bank the minor prize or push on to row 12, risking the prize money. If no block lands on the tower, the game is over. Gentle is slower and forgives one complete miss, Classic is standard, and Turbo is faster for 1.5x score.",
   "orientation": "any",
   "playMode": "SinglePlayer",
   "screenshots": [
